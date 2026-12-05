@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TQQQ 매크로 체크리스트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 색상 모음 */
+:root{--bg:#faf8f5;--card:#fff;--ink:#2b2622;--mute:#7a7068;--line:#e9e3db;--red:#d92d20;--redbg:#fef3f2;--ok:#2f7d4f;--okbg:#e8f5ec;--no:#8a5a00;--nobg:#fdf1d8;--buy:#1d5fa8;--buybg:#e6f0fb;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 6px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.rec{color:var(--red);font-weight:700}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.b-ok{background:var(--okbg);color:var(--ok)}
+.b-no{background:var(--nobg);color:var(--no)}
+.b-na{background:#eee;color:#777}
+/* 필터 버튼 줄 (스크롤해도 위에 고정) */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.filters button{border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
+section h2{margin:0;padding:12px 16px;font-size:17px;background:#f4efe8;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:500;padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr.isrec td:first-child{background:var(--redbg)}
+.item{font-weight:500}
+.item.rec{font-weight:700}
+.note{color:var(--mute);font-size:13px}
+.tag{font-size:11px;color:#999;margin-left:4px}
+.warn{background:var(--redbg);border:1px solid #fecdca;border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:18px}
+.warn b{color:var(--red)}
+.src{font-size:13px;color:var(--mute);margin-top:24px}
+.src a{color:var(--mute)}
+.empty{padding:14px 16px;color:var(--mute);font-size:14px}
+/* 직접 입력 칸 */
+.cell{display:flex;gap:6px;align-items:center}
+.inp{flex:1;width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+.inp::placeholder{color:#b9b0a6}
+.sel{border:1px solid var(--line);border-radius:14px;padding:4px 8px;font:inherit;font-size:12px;background:#eee;color:#777;cursor:pointer}
+.sel.g-O{background:var(--okbg);color:var(--ok)}
+.sel.g-X{background:var(--nobg);color:var(--no)}
+.sel.g-B{background:var(--buybg);color:var(--buy)}
+.b-buy{background:var(--buybg);color:var(--buy)}
+/* 저장 링크 버튼 줄 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 18px}
+.tools button{border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
+.tools button:hover{background:#f4efe8}
+#d2A{display:block;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:12px;word-break:break-all;resize:vertical}
+#d2R{display:block;margin-top:10px;font-size:13px;color:var(--mute);white-space:normal}
+#d2R[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
+#toast.show{opacity:1}
+/* 항목 추가 · 삭제 */
+.del{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer;font-size:12px;line-height:1;padding:0}
+.del:hover{background:var(--redbg);color:var(--red);border-color:#fecdca}
+.delc{width:1%;white-space:nowrap}
+.addrow{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fcfaf7}
+.addbtn,.restore button{flex:none;border:1px solid var(--line);background:var(--card);padding:5px 14px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.addbtn:hover,.restore button:hover{background:#f4efe8}
+/* 삭제한 항목을 보여주는 추천 줄 */
+.recs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:10px 12px;border-top:1px dashed var(--line);background:#fcfaf7}
+.recs .note{width:100%}
+.chip{display:inline-flex;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
+.chip button{border:none;background:none;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip button:hover{background:#f4efe8}
+.chip .kill{padding:4px 9px;border-left:1px solid var(--line);color:var(--mute);font-size:11px}
+.chip .kill:hover{background:var(--redbg);color:var(--red)}
+/* 예시 보기 아이콘과 팝업 */
+.ex{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#f4efe8;cursor:pointer;font-size:13px;line-height:1;padding:0}
+.ex:hover{background:#eadfce}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:420px;width:calc(100% - 32px);color:var(--ink)}
+dialog::backdrop{background:rgba(43,38,34,.4)}
+.dlg-h{padding:12px 16px;background:#f4efe8;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+.dlg-h small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.dlg-b{padding:14px 16px;font-size:14px;white-space:pre-wrap}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 14px}
+.dlg-f button{border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
+.dlg-f button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 휴대폰 화면: 표를 카드 모양으로 바꿈 */
+@media(max-width:700px){
+ thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tr{padding:10px 14px;border-bottom:1px solid var(--line)}
+ tr:last-child{border-bottom:none}
+ td{border:none;padding:2px 0}
+ tr.isrec td:first-child{background:none}
+ tr.isrec{background:var(--redbg)}
+ tr{position:relative}
+ td.delc{position:absolute;top:8px;right:12px;width:auto}
+ td[data-l]::before{content:attr(data-l)" · ";color:var(--mute);font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📈 TQQQ 매크로 체크리스트</h1>
+<p class="sub">칠판 메모 기반 개인 룰 · 발표 일정과 수치별 시장 반응을 보고, 지표마다 호재/악재/중립을 직접 체크 · 2026.12.06 정리</p>
+
+<div class="legend">
+ <span><span class="rec">빨간 글씨 ★</span> = TQQQ 영향이 큰 핵심 지표 (영향 순위 1~6위)</span>
+ <span><span class="badge b-ok">호재</span> 상승 쪽 신호</span>
+ <span><span class="badge b-no">악재</span> 하락 쪽 신호</span>
+ <span><span class="badge b-buy">중립</span> 중립·변동성</span>
+ <span>💡 = 수치별 반응 룰 보기 (수치·메모 칸은 직접 입력, 이 기기에 자동 저장)</span>
+</div>
+
+<div class="warn"><b>주의</b> · TQQQ는 <b>3배 레버리지</b>라 횡보·고변동 구간에서 변동성 손실이 쌓입니다. 아래 수치는 칠판에 적은 <b>개인 기준</b>이며 투자 조언이 아닙니다.</div>
+
+<div class="filters" id="filters">
+ <button data-f="all" class="on">전체</button>
+ <button data-f="rec">★ 추천만</button>
+ <button data-f="O">호재</button>
+ <button data-f="X">악재</button>
+ <button data-f="B">중립</button>
+</div>
+
+<!-- 내 목록을 링크로 보관하고 다시 불러오는 버튼 -->
+<div class="tools">
+ <button id="btnCopy">🔗 저장 링크 복사</button>
+ <button id="btnPaste">📥 링크 붙여넣어 불러오기</button>
+ <span class="note">복사한 링크를 보관하거나 다른 사람에게 보내세요. 상대가 고친 뒤 다시 보내준 링크를 열면 내 내용과 합쳐집니다.</span>
+</div>
+<div id="toast" role="status"></div>
+
+<!-- 링크 복사 · 붙여넣기 팝업 -->
+<dialog id="dlg2">
+ <div class="dlg-h" id="d2T"></div>
+ <div class="dlg-b"><div id="d2M"></div><textarea id="d2A" rows="5" aria-label="저장 링크"></textarea><label id="d2R"><input type="checkbox" id="d2C"> 합치지 않고 링크 내용으로 통째로 바꾸기</label></div>
+ <div class="dlg-f"><button id="d2Go" class="pri"></button><button id="d2X">닫기</button></div>
+</dialog>
+
+<!-- 예시를 보여주는 팝업 -->
+<dialog id="dlg">
+ <div class="dlg-h"><span id="dlgT"></span><small id="dlgS"></small></div>
+ <div class="dlg-b" id="dlgB"></div>
+ <div class="dlg-f"><button id="dlgUse" class="pri">예시 그대로 넣기</button><button id="dlgX">닫기</button></div>
+</dialog>
+
+<div id="root"></div>
+
+<p class="src">출처: 사용자 칠판 메모(기술주 기준 개인 룰). 연준 중요도는 PCE &gt; CPI, 시장 영향은 CPI &gt; PCE. 참고용이며 투자 조언이 아닙니다.</p>
+</div>
+
+<script>
+// 데이터 한 줄의 순서: [카테고리, 지표, 판단(O호재/X악재/B중립/-), 핵심(1/0), 수치·반응 룰 예시, 발표 시점, 메모 예시]
+const D=[
+// 1. 월간
+["📅 월간 이벤트","CPI","-",0,"≤2% 강한 호재 / 2~3% 호재 / 3~4% 변동성 / ≥4% 악재 / ≥5% 큰 악재","매월 10~15일경","시장 영향은 CPI > PCE"],
+["📅 월간 이벤트","core CPI","-",1,"2% 호재 / 3% 중립 / 3.5% 악재 / 4% 큰 악재","매월 10~15일경","TQQQ 영향 2위"],
+["📅 월간 이벤트","FOMC · 금리 (파월 기자회견, 점도표)","-",1,"2~3% 호재 / 4~5% 중립~약세 / 5% 큰 악재. 비둘기 상승, 매파 하락","1·3·5·6·7·9·11·12월","TQQQ 영향 1위 (금리 기대)"],
+["📅 월간 이벤트","NFP (신규일자리 · 실업률 · 임금상승률)","-",1,"<5만 침체 / 10~20만 이상적(강한 호재) / 20~30만 중립 / ≥30만 금리 부담","매월 첫째 금요일","TQQQ 영향 6위"],
+["📅 월간 이벤트","PCE / core PCE","-",0,"2% 금리인하 기대 / 2~2.7% 안정권 / 3% 경기 과열 / 3.5% 고금리 장기화","매월 말","연준 중요도는 PCE > CPI (보조 지표)"],
+["📅 월간 이벤트","GDP","-",0,"칠판에 적은 기준 수치 없음","매월 말","보조 지표"],
+// 2. 분기
+["🏢 분기 어닝시즌 (1·4·7·10월)","NVDA","-",1,"실적 + 가이던스(향후 전망)를 함께 확인","1·4·7·10월","TQQQ 영향 3위 (NVDA 및 빅테크)"],
+["🏢 분기 어닝시즌 (1·4·7·10월)","MSFT","-",1,"실적 + 가이던스(향후 전망)를 함께 확인","1·4·7·10월","빅테크 실적"],
+["🏢 분기 어닝시즌 (1·4·7·10월)","AAPL","-",1,"실적 + 가이던스(향후 전망)를 함께 확인","1·4·7·10월","빅테크 실적"],
+["🏢 분기 어닝시즌 (1·4·7·10월)","AMZN","-",1,"실적 + 가이던스(향후 전망)를 함께 확인","1·4·7·10월","빅테크 실적"],
+["🏢 분기 어닝시즌 (1·4·7·10월)","META","-",1,"실적 + 가이던스(향후 전망)를 함께 확인","1·4·7·10월","빅테크 실적"],
+["🏢 분기 어닝시즌 (1·4·7·10월)","GOOGL","-",1,"실적 + 가이던스(향후 전망)를 함께 확인","1·4·7·10월","빅테크 실적"],
+// 3. 매일
+["🔎 매일 체크","미 10년물 금리","-",1,"칠판에 적은 기준 수치 없음 (매일 확인)","매일","TQQQ 영향 4위"],
+["🔎 매일 체크","VIX","-",1,"칠판에 적은 기준 수치 없음 (매일 확인)","매일","TQQQ 영향 5위"],
+["🔎 매일 체크","나스닥 선물","-",0,"칠판에 적은 기준 수치 없음 (매일 확인)","매일","보조 지표"],
+["🔎 매일 체크","DXY (달러 인덱스)","-",0,"칠판에 적은 기준 수치 없음 (매일 확인)","매일","보조 지표"],
+];
+
+const root=document.getElementById('root');
+let filter='all'; // 지금 선택된 필터
+// 내가 입력한 값은 이 브라우저(localStorage)에 저장해 둔다
+const KEY='tqqq-macro-checklist-v1';
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+// i번째 품목의 현재 값 (구분 g, 브랜드 b, 구입처 s, 메모 m). 구분은 처음엔 원래 목록 값을 쓴다
+function get(i){const r=L[i].r,s=state[L[i].k]||{};return{g:s.g!==undefined?s.g:(r[2]==='-'?'':r[2]),b:s.b||'',s:s.s||'',m:s.m||''}}
+// 값을 바꿀 때 고친 시각(t)도 같이 적어 둔다 → 두 사람의 내용을 합칠 때 더 나중에 고친 쪽을 고른다
+function set(i,f,v){state[L[i].k]=Object.assign(get(i),{[f]:v,t:Date.now()});save()}
+// 화면에 쓸 전체 목록 L = 기본 품목 + 내가 추가한 품목 (k는 저장용 이름표, ex는 예시가 있는지)
+const CATS=[...new Set(D.map(r=>r[0]))];
+let L=[];
+function build(){
+  L=D.map(r=>({k:r[1],r:r,ex:true})).concat((state._add||[]).map(a=>({k:'c:'+a.id,r:[a.c,a.n,'-',0,'','',''],ex:false,id:a.id})));
+}
+build();
+// 삭제한 품목인지. _del 값은 시각이며, 양수면 삭제한 상태, 음수면 되살린 상태
+function gone(i){return !!(state._del&&state._del[L[i].k]>0)}
+// 글자에 섞인 특수문자를 안전하게 바꾸기
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// 구분 선택 상자 만들기
+function sel(i,g){
+  const o=[['','선택'],['X','악재'],['O','호재'],['B','중립']];
+  return '<select class="sel g-'+g+'" data-i="'+i+'" data-f="g" aria-label="판단">'+o.map(x=>'<option value="'+x[0]+'"'+(x[0]===g?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
+}
+// 직접 입력 칸 만들기 (col이 있으면 예시 보기 아이콘도 붙인다)
+function inp(i,f,v,ph,col){
+  return '<div class="cell"><input class="inp" data-i="'+i+'" data-f="'+f+'" value="'+esc(v)+'" placeholder="'+esc(ph)+'">'+(col?'<button class="ex" data-i="'+i+'" data-f="'+f+'" data-c="'+col+'" title="예시 보기" aria-label="예시 보기">💡</button>':'')+'</div>';
+}
+// 필터에 맞는 항목만 골라 카테고리별 표로 그리기
+function render(){
+  root.innerHTML='';
+  let any=false;
+  CATS.forEach((c,ci)=>{
+    let rows=L.map((x,i)=>i).filter(i=>L[i].r[0]===c&&!gone(i));
+    rows=rows.filter(i=>filter==='all'||(filter==='rec'&&L[i].r[3])||get(i).g===filter);
+    // 전체 보기에서는 항목이 없어도 카테고리를 보여줘서 새로 추가할 수 있게 한다
+    if(!rows.length&&filter!=='all')return;
+    any=true;
+    const sec=document.createElement('section');
+    sec.innerHTML='<h2>'+c+' <span class="note">('+rows.length+')</span></h2><table><thead><tr><th>지표</th><th>판단</th><th>발표 수치 · 반응 룰</th><th>발표 시점</th><th>메모</th><th></th></tr></thead><tbody>'+
+    rows.map(i=>{const r=L[i].r,v=get(i),e=L[i].ex;return '<tr class="'+(r[3]?'isrec':'')+'"><td><span class="item '+(r[3]?'rec':'')+'">'+(r[3]?'★ ':'')+esc(r[1])+'</span></td><td data-l="판단">'+sel(i,v.g)+'</td><td data-l="수치">'+inp(i,'b',v.b,'발표 수치 입력',e?4:0)+'</td><td data-l="시점">'+inp(i,'s',v.s,r[5]||'직접 입력',0)+'</td><td data-l="메모">'+inp(i,'m',v.m,'직접 입력',e?6:0)+'</td><td class="delc"><button class="del" data-i="'+i+'" title="이 항목 삭제" aria-label="'+esc(r[1])+' 삭제">✕</button></td></tr>'}).join('')+'</tbody></table>'+
+    '<div class="addrow"><input class="inp addname" data-c="'+ci+'" placeholder="새 지표 이름" aria-label="새 지표 이름"><button class="addbtn" data-c="'+ci+'">＋ 항목 추가</button></div>'+recs(c);
+    root.appendChild(sec);
+  });
+  if(!any)root.innerHTML='<div class="empty">해당 항목이 없습니다.</div>';
+}
+// 이 카테고리에서 삭제한 항목들을 "추천"으로 보여준다 (누르면 다시 추가)
+function recs(c){
+  const d=L.map((x,i)=>i).filter(i=>L[i].r[0]===c&&gone(i));
+  if(!d.length)return '';
+  return '<div class="recs"><span class="note">추천 · 삭제한 항목 (누르면 다시 추가)</span>'+d.map(i=>'<span class="chip"><button class="back" data-i="'+i+'">＋ '+esc(L[i].r[1])+'</button>'+(L[i].ex?'':'<button class="kill" data-i="'+i+'" title="완전히 지우기" aria-label="'+esc(L[i].r[1])+' 완전히 지우기">✕</button>')+'</span>').join('')+'</div>';
+}
+// 새 품목 추가
+function addItem(ci,box){
+  const n=box.value.trim();if(!n){box.focus();return}
+  (state._add=state._add||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:CATS[ci],n:n});
+  save();build();render();
+  const nb=root.querySelector('.addname[data-c="'+ci+'"]');if(nb)nb.focus();
+}
+// 항목 삭제: 목록에서 빼서 카테고리 아래 "추천"으로 옮긴다 (입력해 둔 내용은 그대로 보관)
+function delItem(i){
+  const it=L[i];
+  if(!confirm("'"+it.r[1]+"' 항목을 삭제할까요?\n(카테고리 아래 추천에 남아 다시 추가할 수 있습니다)"))return;
+  (state._del=state._del||{})[it.k]=Date.now();
+  save();render();
+}
+// 추천에서 다시 목록으로 되돌리기
+function backItem(i){state._del[L[i].k]=-Date.now();save();render()}
+// 내가 추가했던 항목을 추천에서도 완전히 지우기
+function killItem(i){
+  const it=L[i];
+  if(!confirm("'"+it.r[1]+"' 항목을 완전히 지울까요? 되돌릴 수 없습니다."))return;
+  state._add=(state._add||[]).filter(a=>a.id!==it.id);delete state[it.k];delete state._del[it.k];
+  (state._kill=state._kill||{})[it.id]=Date.now(); // 합칠 때 다시 살아나지 않게 기록
+  save();build();render();
+}
+root.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('.addbtn')){const b=t.closest('.addbtn');addItem(+b.dataset.c,b.parentNode.querySelector('.addname'))}
+  else if(t.closest('.del'))delItem(+t.closest('.del').dataset.i);
+  else if(t.closest('.back'))backItem(+t.closest('.back').dataset.i);
+  else if(t.closest('.kill'))killItem(+t.closest('.kill').dataset.i);
+});
+// 새 지표 이름 칸에서 엔터를 눌러도 추가
+root.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.classList.contains('addname'))addItem(+e.target.dataset.c,e.target);
+});
+// 입력하거나 구분을 바꾸면 바로 저장
+root.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset.f)return;
+  set(+t.dataset.i,t.dataset.f,t.value);
+  if(t.dataset.f==='g')t.className='sel g-'+t.value;
+});
+// 💡 아이콘을 누르면 예시 팝업 열기
+const dlg=document.getElementById('dlg');
+let cur=null; // 팝업이 가리키는 칸
+root.addEventListener('click',e=>{
+  const b=e.target.closest('.ex');if(!b)return;
+  const r=L[+b.dataset.i].r;
+  cur=b;
+  document.getElementById('dlgT').textContent='예시 · '+r[1];
+  document.getElementById('dlgS').textContent=b.dataset.f==='b'?'수치별 반응 룰':'메모';
+  document.getElementById('dlgB').textContent=r[+b.dataset.c];
+  dlg.showModal();
+});
+document.getElementById('dlgX').addEventListener('click',()=>dlg.close());
+// 예시 내용을 입력 칸에 그대로 넣기
+document.getElementById('dlgUse').addEventListener('click',()=>{
+  const i=+cur.dataset.i,box=cur.parentNode.querySelector('.inp');
+  box.value=L[i].r[+cur.dataset.c];
+  set(i,cur.dataset.f,box.value);
+  dlg.close();
+});
+// 팝업 바깥(어두운 부분)을 눌러도 닫기
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+// 필터 버튼을 누르면 다시 그리기
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));
+  render();
+});
+
+// ───── 저장 링크: 내 목록 전체를 링크 한 줄에 담아 보관하고, 다시 불러온다 ─────
+// 내용을 링크에 넣을 수 있는 글자로 바꾸기 / 되돌리기
+function enc(o){let s='';new TextEncoder().encode(JSON.stringify(o)).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))}
+function makeLink(){return location.href.split('#')[0]+'#d='+enc(state)}
+// 두 목록 합치기 (a: 지금 내 내용, b: 링크의 내용). 항목마다 더 나중에 고친 쪽을 남기고, 시각이 같으면 링크 쪽을 쓴다
+function merge(a,b){
+  const o={},kill=Object.assign({},a._kill,b._kill),seen={},add=[],del={};
+  // 추가한 품목: 양쪽 것을 모두 모으되, 완전히 지운 것은 뺀다
+  (a._add||[]).concat(b._add||[]).forEach(x=>{if(x&&x.id&&!seen[x.id]&&!kill[x.id]){seen[x.id]=1;add.push(x)}});
+  // 삭제·되살림 기록: 더 나중 것을 따른다
+  [a._del||{},b._del||{}].forEach((src,n)=>{for(const k in src){const v=+src[k]||0,p=Math.abs(del[k]||0);if(!(k in del)||Math.abs(v)>p||(n&&Math.abs(v)===p))del[k]=v}});
+  // 품목별 입력 내용
+  new Set(Object.keys(a).concat(Object.keys(b))).forEach(k=>{
+    if(k[0]==='_')return;
+    const x=a[k],y=b[k];
+    o[k]=!x?y:!y?x:((y.t||0)>=(x.t||0)?y:x);
+  });
+  for(const id in kill){delete o['c:'+id];delete del['c:'+id]}
+  if(add.length)o._add=add;
+  if(Object.keys(del).length)o._del=del;
+  if(Object.keys(kill).length)o._kill=kill;
+  return o;
+}
+// 어떤 목록(st)에서 품목 k가 화면에 보이는 값 (입력한 적 없으면 기본값)
+function eff(st,k){
+  const s=st[k]||{},r=D.find(x=>x[1]===k),g0=r&&r[2]!=='-'?r[2]:'';
+  return [s.g!==undefined?s.g:g0,s.b||'',s.s||'',s.m||''];
+}
+// 두 목록에서 서로 다른 칸이 몇 군데인지 세기
+function diffCount(a,b){
+  let n=0;const j=x=>JSON.stringify(x===undefined?null:x);
+  new Set(Object.keys(a).concat(Object.keys(b))).forEach(k=>{
+    if(k==='_kill')return;
+    if(k==='_del'){const p=a._del||{},q=b._del||{};new Set(Object.keys(p).concat(Object.keys(q))).forEach(d=>{if((p[d]>0)!==(q[d]>0))n++})}
+    else if(k==='_add'){const ids=x=>(x._add||[]).map(v=>v.id);const p=ids(a),q=ids(b);n+=p.filter(v=>q.indexOf(v)<0).length+q.filter(v=>p.indexOf(v)<0).length}
+    else if(j(eff(a,k))!==j(eff(b,k)))n++;
+  });
+  return n;
+}
+let lastN=0; // 방금 불러오기로 바뀐 곳의 개수
+// 링크(글자) 안의 내용을 꺼내 화면에 적용. replace가 참이면 합치지 않고 통째로 바꾼다
+// 결과: 'ok' 적용함 / 'same' 바뀔 것이 없음 / 'cancel' 취소함 / 'bad' 올바른 링크가 아님
+function applyLink(txt,ask,replace){
+  const m=/#d=([A-Za-z0-9_-]+)/.exec(txt);if(!m)return 'bad';
+  let o;try{o=dec(m[1])}catch(e){return 'bad'}
+  if(!o||typeof o!=='object'||Array.isArray(o))return 'bad';
+  if(!Array.isArray(o._add))delete o._add;
+  ['_del','_kill'].forEach(k=>{if(o[k]&&(typeof o[k]!=='object'||Array.isArray(o[k])))delete o[k]});
+  const next=replace?o:merge(state,o);
+  lastN=diffCount(state,next);
+  if(!lastN)return 'same';
+  if(ask&&Object.keys(state).length&&!confirm(replace?'지금 화면의 내용을 지우고 링크에 담긴 내용으로 통째로 바꿀까요?':'링크의 내용을 지금 내용과 합칠까요?\n바뀌는 곳: '+lastN+'군데 (항목마다 더 나중에 고친 쪽이 남습니다)'))return 'cancel';
+  state=next;save();build();render();return 'ok';
+}
+// 화면 아래에 잠깐 떴다 사라지는 알림
+let toastT=0;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),5000)}
+const dlg2=document.getElementById('dlg2'),d2A=document.getElementById('d2A'),d2M=document.getElementById('d2M'),d2Go=document.getElementById('d2Go'),d2R=document.getElementById('d2R'),d2C=document.getElementById('d2C');
+let mode='copy';
+function copyNow(){
+  d2A.select();
+  const done=()=>{d2M.textContent='링크를 복사했습니다. 메모장이나 카톡(나에게 보내기)에 붙여넣어 보관하세요. 내용을 고친 뒤에는 다시 복사해야 최신 내용이 담깁니다.'};
+  const fail=()=>{d2M.textContent='자동 복사가 안 됐습니다. 아래 링크를 직접 길게 눌러(또는 Ctrl+C) 복사하세요.'};
+  try{navigator.clipboard.writeText(d2A.value).then(done,fail)}catch(e){fail()}
+}
+document.getElementById('btnCopy').addEventListener('click',()=>{
+  mode='copy';
+  document.getElementById('d2T').textContent='🔗 저장 링크 복사';
+  d2A.value=makeLink();d2A.readOnly=true;d2Go.textContent='다시 복사';d2M.textContent='';d2R.hidden=true;
+  dlg2.showModal();copyNow();
+});
+document.getElementById('btnPaste').addEventListener('click',()=>{
+  mode='paste';
+  document.getElementById('d2T').textContent='📥 링크 붙여넣어 불러오기';
+  d2A.value='';d2A.readOnly=false;d2Go.textContent='불러오기';d2R.hidden=false;d2C.checked=false;
+  d2M.textContent='보관해 둔 링크나 다른 사람이 고쳐서 보내준 링크를 아래 칸에 붙여넣고 [불러오기]를 누르세요. 지금 내용과 합쳐지며, 같은 항목은 더 나중에 고친 쪽이 남습니다.';
+  dlg2.showModal();d2A.focus();
+});
+d2Go.addEventListener('click',()=>{
+  if(mode==='copy'){copyNow();return}
+  const r=applyLink(d2A.value,true,d2C.checked);
+  if(r==='ok'){dlg2.close();toast('링크의 내용을 반영했습니다 · 바뀐 곳 '+lastN+'군데')}
+  else if(r==='same')d2M.textContent='지금 내용과 다른 점이 없어 바뀐 것이 없습니다.';
+  else if(r==='bad')d2M.textContent='올바른 저장 링크가 아닙니다. 링크 전체를 빠짐없이 붙여넣었는지 확인해 주세요.';
+});
+document.getElementById('d2X').addEventListener('click',()=>dlg2.close());
+dlg2.addEventListener('click',e=>{if(e.target===dlg2)dlg2.close()});
+// 저장 링크로 바로 접속한 경우: 링크의 내용을 불러오고 주소창은 원래 주소로 정리
+if(location.hash.indexOf('#d=')===0){
+  const r=applyLink(location.hash,true);
+  if(r==='ok')toast('링크의 내용을 반영했습니다 · 바뀐 곳 '+lastN+'군데');
+  else if(r==='same')toast('링크의 내용이 지금 내용과 같습니다');
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+render();
+</script>
+</body>
+</html>
