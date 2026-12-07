@@ -83,6 +83,8 @@ dialog::backdrop{background:rgba(43,38,34,.4)}
 .dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 14px}
 .dlg-f button{border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
 .dlg-f button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+#rank tr.hot td{background:#fff6f5}
+@media(min-width:701px){#rank td:first-child{width:1%;white-space:nowrap}}
 /* 휴대폰 화면: 표를 카드 모양으로 바꿈 */
 @media(max-width:700px){
  thead{display:none}
@@ -143,6 +145,24 @@ dialog::backdrop{background:rgba(43,38,34,.4)}
  <div class="dlg-f"><button id="dlgUse" class="pri">예시 그대로 넣기</button><button id="dlgX">닫기</button></div>
 </dialog>
 
+<section id="rank">
+<h2>🏆 TQQQ 등락 영향력 순위 <span class="note">(🔥 = 과거 큰 하락의 주요 원인이었던 요인)</span></h2>
+<table><thead><tr><th>순위</th><th>요인</th><th>구분</th><th>영향이 생기는 이유</th><th>과거 사례</th></tr></thead><tbody>
+<tr class="hot"><td data-l="순위"><b>1</b></td><td data-l="요인"><span class="item">🔥 FOMC · 금리 기대 (연준 의장 발언 포함)</span></td><td data-l="구분"><span class="note">칠판 1위</span></td><td data-l="이유">금리가 오르면 성장주 가치가 깎이고, 3배 레버리지는 낙폭이 더 커짐</td><td data-l="과거 사례">2022년 금리 인상기: 나스닥 약 -33%, TQQQ 약 -80%</td></tr>
+<tr class="hot"><td data-l="순위"><b>2</b></td><td data-l="요인"><span class="item">🔥 트럼프 관세·정책 발언 (관세, 중국, 연준 압박)</span></td><td data-l="구분"><span class="note">추가</span></td><td data-l="이유">발언 하나로 관세가 바뀌고, 유예·합의 발표에는 급반등도 나옴</td><td data-l="과거 사례">2025.4 관세 발표: 4/3 나스닥 -5.97%(2020년 이후 최대 낙폭), 4/10 -4.3%. 90일 유예 발표 후 급등</td></tr>
+<tr class="hot"><td data-l="순위"><b>3</b></td><td data-l="요인"><span class="item">🔥 core CPI · CPI</span></td><td data-l="구분"><span class="note">칠판 2위</span></td><td data-l="이유">물가가 높으면 금리 인하 기대가 꺾임</td><td data-l="과거 사례">2022년 물가 쇼크가 금리 인상 공포로 이어짐 (CPI 발표일 큰 하락 반복)</td></tr>
+<tr class="hot"><td data-l="순위"><b>4</b></td><td data-l="요인"><span class="item">🔥 NVDA · 빅테크 실적 + 젠슨 황 발언</span></td><td data-l="구분"><span class="note">칠판 3위 + 추가</span></td><td data-l="이유">AI 대장주라 지수 비중이 크고, 가이던스가 AI 투자 기대를 좌우함</td><td data-l="과거 사례">2025.1 딥시크 충격: 엔비디아 -17%, 반도체지수 -9.2%, 나스닥 큰 폭 하락</td></tr>
+<tr class=""><td data-l="순위"><b>5</b></td><td data-l="요인"><span class="item">미 10년물 금리 (매일)</span></td><td data-l="구분"><span class="note">칠판 4위</span></td><td data-l="이유">금리 급등은 기술주 밸류에이션 부담으로 바로 연결됨</td><td data-l="과거 사례">2022년 하락의 배경. 최근 보도에서 5% 이상이라는 언급 (미확인)</td></tr>
+<tr class=""><td data-l="순위"><b>6</b></td><td data-l="요인"><span class="item">VIX (매일)</span></td><td data-l="구분"><span class="note">칠판 5위</span></td><td data-l="이유">변동성 급등은 이미 하락이 진행 중이라는 신호이고 레버리지 손실이 커짐</td><td data-l="과거 사례">큰 하락일마다 VIX 급등이 동반됨</td></tr>
+<tr class=""><td data-l="순위"><b>7</b></td><td data-l="요인"><span class="item">미·중 반도체 수출 규제</span></td><td data-l="구분"><span class="note">추가</span></td><td data-l="이유">중국 판매 비중이 있는 엔비디아·반도체주 실적과 심리에 직접 영향</td><td data-l="과거 사례">2026.11 청문회 관련 엔비디아 하락 보도(단일 출처, 미확인)</td></tr>
+<tr class=""><td data-l="순위"><b>8</b></td><td data-l="요인"><span class="item">NFP (고용)</span></td><td data-l="구분"><span class="note">칠판 6위</span></td><td data-l="이유">고용이 너무 약하면 침체 공포, 너무 강하면 금리 부담</td><td data-l="과거 사례">2024.8 고용 부진 후 급락(이 부분은 이번 검색에서 확인 못 함)</td></tr>
+<tr class=""><td data-l="순위"><b>9</b></td><td data-l="요인"><span class="item">일론 머스크 (테슬라, 정치·AI 발언)</span></td><td data-l="구분"><span class="note">추가</span></td><td data-l="이유">테슬라 비중이 크고, 트럼프와의 관계가 시장 분위기에 영향을 줄 수 있음</td><td data-l="과거 사례">최근 영향 사례는 이번 검색에서 확인 못 함</td></tr>
+<tr class="hot"><td data-l="순위"><b>10</b></td><td data-l="요인"><span class="item">🔥 돌발 외부 충격 (팬데믹, 전쟁, 지정학)</span></td><td data-l="구분"><span class="note">추가</span></td><td data-l="이유">예측이 안 되고 한꺼번에 팔리며 낙폭이 가장 빠름</td><td data-l="과거 사례">2020.3 코로나: 나스닥 하루 -12.32%(역대 최대), TQQQ 몇 주 만에 약 -70%</td></tr>
+<tr class=""><td data-l="순위"><b>11</b></td><td data-l="요인"><span class="item">보조: 나스닥 선물 · DXY · PCE · GDP</span></td><td data-l="구분"><span class="note">칠판 보조</span></td><td data-l="이유">단독으로 크게 움직이진 않지만 다른 지표를 확인하는 용도</td><td data-l="과거 사례">연준 중요도는 PCE > CPI, 시장 영향은 CPI > PCE</td></tr>
+</tbody></table>
+<div class="empty">순위는 칠판 메모의 순서에 최근 사례를 반영해 제가 정리한 것이며 정답이 아닙니다. 상황에 따라 바뀌고, 사례 수치는 뉴스 검색으로 확인한 것과 못 한 것이 섞여 있습니다.</div>
+</section>
+
 <div id="root"></div>
 
 <p class="src">출처: 사용자 칠판 메모(기술주 기준 개인 룰). 연준 중요도는 PCE &gt; CPI, 시장 영향은 CPI &gt; PCE. 참고용이며 투자 조언이 아닙니다.</p>
@@ -170,6 +190,13 @@ const D=[
 ["🔎 매일 체크","VIX","-",1,"칠판에 적은 기준 수치 없음 (매일 확인)","매일","TQQQ 영향 5위"],
 ["🔎 매일 체크","나스닥 선물","-",0,"칠판에 적은 기준 수치 없음 (매일 확인)","매일","보조 지표"],
 ["🔎 매일 체크","DXY (달러 인덱스)","-",0,"칠판에 적은 기준 수치 없음 (매일 확인)","매일","보조 지표"],
+// 4. 인물·발언
+["🗣 인물 · 발언 (수시 확인)","트럼프 발언 (관세 · 중국 · 연준)","-",1,"관세 인상·확대 발표는 하락, 유예·합의 발표는 급반등 (2025.4 사례)","수시 (SNS · 연설)","영향력 2위. 발언 날짜와 시장 반응을 메모"],
+["🗣 인물 · 발언 (수시 확인)","젠슨 황 (엔비디아 CEO) 발언","-",1,"AI 수요·중국 판매 발언은 엔비디아와 지수에 영향","GTC · CES · 실적 발표","영향력 4위(엔비디아 실적과 함께)"],
+["🗣 인물 · 발언 (수시 확인)","일론 머스크 발언","-",0,"테슬라·AI 관련 발언과 정치적 발언 확인","수시","영향력 9위"],
+["🗣 인물 · 발언 (수시 확인)","연준 의장 · 연준 위원 발언","-",1,"비둘기 발언은 상승, 매파 발언은 하락","FOMC 전후","FOMC와 함께 영향력 1위"],
+["🗣 인물 · 발언 (수시 확인)","재무장관 · 미중 협상 관련 발언","-",0,"관세 협상과 중국 관련 발언 확인","수시","트럼프 발언을 보완하는 신호"],
+["🗣 인물 · 발언 (수시 확인)","빅테크 CEO (AI 투자 계획 발언)","-",0,"AI 투자 확대는 호재, 투자 대비 수익 의문은 악재","실적 발표 · 콘퍼런스","영향력 4위(빅테크 실적과 함께)"],
 ];
 
 const root=document.getElementById('root');
